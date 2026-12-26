@@ -11,7 +11,6 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install -r requirements.txt 
 
 # Copy project files into the container
-COPY templates /app/templates
 COPY app.py /app/app.py
 
 #Set environment variables for the app
