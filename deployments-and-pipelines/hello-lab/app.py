@@ -18,6 +18,7 @@ def me_api():
         "user": user
     }
 
+# Always return a 200 OK response for the /health endpoint to indicate that the application is healthy
 @app.route("/health")
 def health():
         return {
