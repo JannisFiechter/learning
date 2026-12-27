@@ -5,6 +5,7 @@ from flask import Flask
 
 app = Flask(__name__)
 
+# Returns the hostname, version, user ID, and username of the application as a JSON response.
 @app.route("/")
 def me_api():
     hostname = os.getenv("HOSTNAME", "Unknown Hostname")
