@@ -3,7 +3,7 @@ extends: default
 
 rules:
   line-length:
-    max: 150
+    max: 160
   truthy:
     check-keys: false
   document-start: disable
