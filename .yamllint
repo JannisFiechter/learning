@@ -7,4 +7,3 @@ rules:
   truthy:
     check-keys: false
   document-start: disable
-  
