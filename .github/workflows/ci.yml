@@ -90,3 +90,25 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment: Hello-Lab-GitOps
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: JannisFiechter/homelab-gitops
+          ssh-key: ${{ secrets.HOME_LAB_GITOPS_SSH_KEY }}
+      - name: Update Image Tag in GitOps Repository
+        run: |
+          sed -i "s|ghcr.io/jannisfiechter/hello-lab:.*|ghcr.io/jannisfiechter/hello-lab:${{github.sha}}|" \
+          kubernetes/infrastructure/hello-lab/deployment.yml
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add kubernetes/infrastructure/hello-lab/deployment.yml
+          git commit -m "Update Hello Lab image tag to ${{github.sha}}"
+          git push origin main
+    if: needs.build.outputs.changed == 'true'
