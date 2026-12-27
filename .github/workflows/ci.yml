@@ -41,16 +41,28 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-      - name: Build package
+      - name: Build Hello Lab package
         working-directory: deployments-and-pipelines/hello-lab/
         run: |
           podman build --build-arg VERSION=${{github.sha}} -t ghcr.io/jannisfiechter/hello-lab:${{github.sha}} .
-      - name: Push Image to GitHub Container Registry
+
+      - name: Check for changes
+        id: changes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          files=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- deployments-and-pipelines/hello-lab/)
+          if [ -n "$files" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      
+      - name: Push Hello Lab Image to GitHub Container Registry
         run: |
           podman login ghcr.io -u ${{github.actor}} -p ${{secrets.GITHUB_TOKEN}}
           podman push ghcr.io/jannisfiechter/hello-lab:${{github.sha}}
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: steps.changes.outputs.changed == 'true'
     needs: test
     permissions:
       contents: read
