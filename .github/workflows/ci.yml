@@ -102,6 +102,7 @@ jobs:
         with:
           repository: JannisFiechter/homelab-gitops
           ssh-key: ${{ secrets.HOME_LAB_GITOPS_SSH_KEY }}
+          ref: main
       - name: Update Image Tag in GitOps Repository
         run: |
           sed -i "s|ghcr.io/jannisfiechter/hello-lab:.*|ghcr.io/jannisfiechter/hello-lab:${{github.sha}}|" \
